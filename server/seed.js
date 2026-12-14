@@ -221,7 +221,7 @@ async function seed() {
     support_phone: '+227 90 00 00 00',
     support_whatsapp: '+227 90 00 00 00',
     currency_note: 'XOF',
-    transfer_account: { bank_name: '', account_number: '+227 91 47 31 13', account_name: '' }
+    transfer_account: { bank_name: 'Amana', account_number: '+227 91 47 31 13', account_name: '' }
   }
   for (const [key, value] of Object.entries(settings)) {
     await query(
