@@ -1,0 +1,88 @@
+# NomaLink Niger — development stack for the Base44 sandbox.
+# Runs the app straight from the cloned source (Vite + Express in middleware mode)
+# so every edit is picked up without rebuilding an image.
+
+name: app
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: nomalink
+      POSTGRES_PASSWORD: nomalink_local_dev
+      POSTGRES_DB: nomalink
+      TZ: UTC
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nomalink -d nomalink"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: on-failure
+
+  # Installs dependencies once into a shared volume so the other services never
+  # run concurrent installers against the same directory.
+  setup:
+    image: node:22-alpine
+    working_dir: /workspace
+    command: ["sh", "-ec", "npm install --no-audit --no-fund"]
+    volumes:
+      - "${BASE44_PROJECT_ROOT}:/workspace"
+      - node-modules:/workspace/node_modules
+    environment:
+      npm_config_fund: "false"
+
+  migrate:
+    image: node:22-alpine
+    working_dir: /workspace
+    command: ["sh", "-ec", "node server/migrate.js && node server/seed.js"]
+    depends_on:
+      db:
+        condition: service_healthy
+      setup:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgres://nomalink:nomalink_local_dev@db:5432/nomalink
+    volumes:
+      - "${BASE44_PROJECT_ROOT}:/workspace"
+      - node-modules:/workspace/node_modules
+
+  app:
+    image: node:22-alpine
+    working_dir: /workspace
+    # Watch only the server folder: Vite handles client HMR itself, and watching
+    # node_modules/.vite (its dep cache) would restart the process in a loop.
+    command: ["sh", "-ec", "exec node --watch-path=./server server/index.js"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      NODE_ENV: development
+      PORT: "3000"
+      HOST: 0.0.0.0
+      DATABASE_URL: postgres://nomalink:nomalink_local_dev@db:5432/nomalink
+      UPLOAD_DIR: /workspace/uploads
+      BASE44_PREVIEW_MODE: ${BASE44_PREVIEW_MODE}
+      BASE44_SANDBOX_HOST_DOMAIN: ${BASE44_SANDBOX_HOST_DOMAIN}
+      BASE44_PUBLIC_HOST_SUFFIX: ${BASE44_PUBLIC_HOST_SUFFIX}
+    ports:
+      - "3000:3000"
+    volumes:
+      - "${BASE44_PROJECT_ROOT}:/workspace"
+      - node-modules:/workspace/node_modules
+      - uploads:/workspace/uploads
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 40s
+    restart: on-failure
+
+volumes:
+  db-data:
+  node-modules:
+  uploads:
