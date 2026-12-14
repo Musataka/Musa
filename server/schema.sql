@@ -139,6 +139,11 @@ CREATE INDEX IF NOT EXISTS stores_city_idx ON stores(city_id);
 CREATE INDEX IF NOT EXISTS stores_category_idx ON stores(category_id);
 CREATE INDEX IF NOT EXISTS stores_status_idx ON stores(status);
 
+-- Receiving account shown to buyers who choose bank transfer.
+ALTER TABLE stores ADD COLUMN IF NOT EXISTS bank_name text;
+ALTER TABLE stores ADD COLUMN IF NOT EXISTS account_number text;
+ALTER TABLE stores ADD COLUMN IF NOT EXISTS account_name text;
+
 CREATE TABLE IF NOT EXISTS store_members (
   id         serial PRIMARY KEY,
   store_id   int NOT NULL REFERENCES stores(id) ON DELETE CASCADE,

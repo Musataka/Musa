@@ -27,6 +27,7 @@ function StoreForm({ store, onSaved, cities, categories, locale, t }) {
     category_id: store?.category_id || '', city_id: store?.city_id || cities[0]?.id || '',
     neighborhood_id: store?.neighborhood_id || '', address: store?.address || '',
     phone: store?.phone || '', whatsapp: store?.whatsapp || '', delivery_fee: store?.delivery_fee || 0,
+    bank_name: store?.bank_name || '', account_number: store?.account_number || '', account_name: store?.account_name || '',
     pickup_available: store?.pickup_available ?? true, delivery_available: store?.delivery_available ?? true
   })
   const [error, setError] = useState('')
@@ -134,6 +135,23 @@ function StoreForm({ store, onSaved, cities, categories, locale, t }) {
             <span className="small">{t('seller.delivery')}</span>
           </label>
         </div>
+      </div>
+
+      <div className="stack-sm">
+        <span className="label">{t('seller.transfer_account')}</span>
+        <div className="form-grid cols-2">
+          <Field label={t('seller.bank_name')}>
+            <input className="input" value={form.bank_name} onChange={(e) => setForm((p) => ({ ...p, bank_name: e.target.value }))} />
+          </Field>
+          <Field label={t('seller.account_number')}>
+            <input className="input" inputMode="numeric" value={form.account_number}
+              onChange={(e) => setForm((p) => ({ ...p, account_number: e.target.value }))} />
+          </Field>
+          <Field label={t('seller.account_name')}>
+            <input className="input" value={form.account_name} onChange={(e) => setForm((p) => ({ ...p, account_name: e.target.value }))} />
+          </Field>
+        </div>
+        <span className="help">{t('seller.transfer_hint')}</span>
       </div>
 
       <ErrorNote code={error} />

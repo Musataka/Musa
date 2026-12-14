@@ -220,7 +220,8 @@ async function seed() {
     booking_fee: 0,
     support_phone: '+227 90 00 00 00',
     support_whatsapp: '+227 90 00 00 00',
-    currency_note: 'XOF'
+    currency_note: 'XOF',
+    transfer_account: { bank_name: '', account_number: '', account_name: '' }
   }
   for (const [key, value] of Object.entries(settings)) {
     await query(
@@ -284,6 +285,14 @@ async function seed() {
   }
 
   const adminId = await mkUser('Hajiya Ramatu', 'admin@nomalink.ne', '+22790000001', 'admin', 'Niamey', 'Plateau')
+  // Platform owner account (admin). Set ADMIN_PASSWORD to override the seeded password.
+  await one(
+    `INSERT INTO users (full_name, email, phone, password_hash, role, locale, country_id, city_id, neighborhood_id, phone_verified, email_verified)
+     VALUES ($1,$2,$3,$4,'admin','ha',$5,$6,$7,true,true) RETURNING id`,
+    ['Moussa (Admin)', 'musataka360@gmail.com', '+22790000008',
+      await bcrypt.hash(process.env.ADMIN_PASSWORD || 'moussaMTKGW', 10),
+      niger.id, cityIds.Niamey, areaIds.Niamey.Plateau]
+  )
   await mkUser('Support NomaLink', 'support@nomalink.ne', '+22790000002', 'support', 'Niamey', 'Plateau')
   const customerA = await mkUser('Ibrahim Moussa', 'customer@nomalink.ne', '+22790000003', 'customer', 'Niamey', 'Goudel')
   const customerB = await mkUser('Fatima Oumarou', 'fatima@nomalink.ne', '+22790000004', 'customer', 'Maradi', 'Zaria')

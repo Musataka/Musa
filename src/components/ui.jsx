@@ -41,6 +41,7 @@ const PATHS = {
   money: 'M3 7h18v10H3V7Zm9 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
   flag: 'M5 21V4m0 0 7 2 7-2v9l-7 2-7-2',
   edit: 'M4 20h4l10-10-4-4L4 16v4Zm10-14 4 4',
+  copy: 'M9 9h11v11H9V9ZM5 15H4V4h11v1',
   upload: 'M12 16V4m0 0L8 8m4-4 4 4M4 16v4h16v-4',
   download: 'M12 4v12m0 0 4-4m-4 4-4-4M4 20h16',
   eye: 'M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',

@@ -63,6 +63,16 @@ export default function OrderDetail() {
   const submitReview = () => act(() => post(`/orders/${order.id}/review`, review), t('orders.thanks_review'))
   const submitDispute = () => act(() => post(`/orders/${order.id}/dispute`, dispute), t('orders.dispute_opened'))
 
+  const copyAccount = async () => {
+    const number = String(order.transfer_account?.account_number || '')
+    try {
+      await navigator.clipboard.writeText(number)
+      showToast(t('orders.copied'))
+    } catch {
+      showToast(number)
+    }
+  }
+
   return (
     <div className="container page">
       <div className="breadcrumb mb-2">
@@ -169,6 +179,36 @@ export default function OrderDetail() {
 
             {isCustomer && order.payment_status !== 'paid' && order.status !== 'cancelled' && (
               <div className="stack-sm">
+                {order.payment_method === 'bank_transfer' && order.transfer_account && (
+                  <div className="notice notice-info stack-sm">
+                    <strong className="small">{t('orders.transfer_to')}</strong>
+                    <div className="row-between">
+                      <span className="label">{t('orders.account_number')}</span>
+                      <strong style={{ fontFamily: 'ui-monospace, monospace', fontSize: '1.05rem', letterSpacing: '.03em' }}>
+                        {order.transfer_account.account_number}
+                      </strong>
+                    </div>
+                    <div className="row-between">
+                      <span className="label">{t('orders.bank_name')}</span>
+                      <span className="small">{order.transfer_account.bank_name || '—'}</span>
+                    </div>
+                    <div className="row-between">
+                      <span className="label">{t('orders.account_name')}</span>
+                      <span className="small">{order.transfer_account.account_name || '—'}</span>
+                    </div>
+                    <div className="row-between">
+                      <span className="label">{t('orders.transfer_amount')}</span>
+                      <strong className="small">{new Intl.NumberFormat('fr-FR').format(order.total)} FCFA</strong>
+                    </div>
+                    <button type="button" className="btn btn-outline btn-sm" onClick={copyAccount}>
+                      <Icon name="copy" size={15} /> {t('orders.copy')}
+                    </button>
+                    <span className="tiny">{t('orders.transfer_hint')}</span>
+                  </div>
+                )}
+                {order.payment_method === 'bank_transfer' && !order.transfer_account && (
+                  <div className="tiny muted">{t('orders.no_transfer_account')}</div>
+                )}
                 {order.payment_method === 'bank_transfer' && (
                   <Field label={t('orders.reference')}>
                     <input className="input" value={reference} onChange={(e) => setReference(e.target.value)} placeholder="REF-12345" />

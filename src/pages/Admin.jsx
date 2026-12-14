@@ -557,8 +557,15 @@ function SettingsPanel() {
 
   useEffect(() => {
     if (!data) return
-    setValues(Object.fromEntries(data.items.map((row) => [row.key, row.value])))
+    const next = Object.fromEntries(data.items.map((row) => [row.key, row.value]))
+    next.transfer_account = next.transfer_account || { bank_name: '', account_number: '', account_name: '' }
+    setValues(next)
   }, [data])
+
+  const setTransfer = (key, value) => setValues((prev) => ({
+    ...prev,
+    transfer_account: { bank_name: '', account_number: '', account_name: '', ...(prev.transfer_account || {}), [key]: value }
+  }))
 
   if (!data) return <Loading />
 
@@ -581,7 +588,7 @@ function SettingsPanel() {
     <form className="card card-pad stack" onSubmit={save}>
       <h3>{t('admin.settings')}</h3>
       <div className="form-grid cols-2">
-        {Object.entries(values).map(([key, value]) => (
+        {Object.entries(values).filter(([key]) => key !== 'transfer_account').map(([key, value]) => (
           <Field key={key} label={t(`admin.${key}`) === `admin.${key}` ? key.replace(/_/g, ' ') : t(`admin.${key}`)}>
             <input className="input"
               type={typeof value === 'number' || numberKeys.includes(key) ? 'number' : typeof value === 'boolean' ? 'text' : 'text'}
@@ -596,6 +603,26 @@ function SettingsPanel() {
           </Field>
         ))}
       </div>
+
+      <div className="stack-sm">
+        <h4>{t('admin.transfer_account')}</h4>
+        <span className="help">{t('admin.transfer_hint')}</span>
+        <div className="form-grid cols-2">
+          <Field label={t('admin.bank_name')}>
+            <input className="input" value={values.transfer_account?.bank_name || ''}
+              onChange={(e) => setTransfer('bank_name', e.target.value)} />
+          </Field>
+          <Field label={t('admin.account_number')}>
+            <input className="input" inputMode="numeric" value={values.transfer_account?.account_number || ''}
+              onChange={(e) => setTransfer('account_number', e.target.value)} />
+          </Field>
+          <Field label={t('admin.account_name')}>
+            <input className="input" value={values.transfer_account?.account_name || ''}
+              onChange={(e) => setTransfer('account_name', e.target.value)} />
+          </Field>
+        </div>
+      </div>
+
       <ErrorNote code={error} />
       <button type="submit" className="btn btn-primary" style={{ width: 'fit-content' }}>{t('admin.save_settings')}</button>
     </form>

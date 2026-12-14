@@ -239,10 +239,19 @@ router.get('/orders/:id', requireAuth, wrap(async (req, res) => {
     one('SELECT * FROM delivery_requests WHERE order_id = $1 ORDER BY id DESC LIMIT 1', [order.id]),
     one('SELECT * FROM invoices WHERE order_id = $1 ORDER BY id DESC LIMIT 1', [order.id])
   ])
+  const [storeAccount, platformAccount] = await Promise.all([
+    one('SELECT bank_name, account_number, account_name FROM stores WHERE id = $1', [order.store_id]),
+    one(`SELECT value FROM platform_settings WHERE key = 'transfer_account'`)
+  ])
+  const transfer_account = storeAccount?.account_number
+    ? { ...storeAccount, scope: 'store' }
+    : (platformAccount?.value?.account_number ? { ...platformAccount.value, scope: 'platform' } : null)
+
   const canContact = isOwner || isStore || isPartner
   res.json({
     ...order,
     payment,
+    transfer_account,
     delivery_request: delivery,
     invoice,
     store_contact: canContact ? { phone: order.store_phone } : null,

@@ -41,7 +41,8 @@ router.get('/store', wrap(async (req, res) => {
 router.post('/store', wrap(async (req, res) => {
   const existing = await myStore(req.user.id)
   if (existing) return badRequest(res, 'store_exists')
-  const { name, description, description_fr, category_id, city_id, neighborhood_id, address, phone, whatsapp, opening_hours, delivery_fee } = req.body || {}
+  const { name, description, description_fr, category_id, city_id, neighborhood_id, address, phone, whatsapp, opening_hours, delivery_fee,
+    bank_name, account_number, account_name } = req.body || {}
   if (!name || String(name).trim().length < 2) return badRequest(res, 'store_name_required')
   if (!category_id) return badRequest(res, 'category_required')
   if (!city_id) return badRequest(res, 'city_required')
@@ -52,11 +53,12 @@ router.post('/store', wrap(async (req, res) => {
 
   const store = await one(
     `INSERT INTO stores (owner_id, name, slug, description, description_fr, category_id, city_id, neighborhood_id, address,
-                         phone, whatsapp, opening_hours, delivery_fee)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`,
+                         phone, whatsapp, opening_hours, delivery_fee, bank_name, account_number, account_name)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING *`,
     [req.user.id, String(name).trim(), slug, description || null, description_fr || null, int(category_id), int(city_id),
       int(neighborhood_id), address || null, phone || null, whatsapp || null,
-      JSON.stringify(opening_hours || []), num(delivery_fee) || 0]
+      JSON.stringify(opening_hours || []), num(delivery_fee) || 0,
+      bank_name || null, account_number || null, account_name || null]
   )
 
   await query('INSERT INTO store_members (store_id, user_id, member_role) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [store.id, req.user.id, 'owner'])
@@ -68,7 +70,8 @@ router.patch('/store', wrap(async (req, res) => {
   const store = await myStore(req.user.id)
   if (!store) return notFound(res, 'store_not_found')
   const fields = ['name', 'description', 'description_fr', 'category_id', 'city_id', 'neighborhood_id', 'address',
-    'phone', 'whatsapp', 'opening_hours', 'pickup_available', 'delivery_available', 'delivery_fee']
+    'phone', 'whatsapp', 'opening_hours', 'pickup_available', 'delivery_available', 'delivery_fee',
+    'bank_name', 'account_number', 'account_name']
   const sets = []
   const values = []
   let i = 1

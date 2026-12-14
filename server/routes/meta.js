@@ -7,7 +7,7 @@ const router = Router()
 const PUBLIC_SETTINGS = [
   'commission_rate', 'delivery_base_fee', 'delivery_distance_fee', 'peak_fee',
   'partner_share_pct', 'support_phone', 'support_whatsapp', 'featured_store_fee',
-  'verification_fee', 'booking_fee', 'seller_subscription_fee'
+  'verification_fee', 'booking_fee', 'seller_subscription_fee', 'transfer_account'
 ]
 
 router.get('/bootstrap', wrap(async (req, res) => {
